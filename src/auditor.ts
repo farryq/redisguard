@@ -29,7 +29,13 @@ export function lintRedisContent(content: string, fileLabel = "redis.conf"): Fin
     if (/\b(?:flushall|flushdb)\s*\(/i.test(raw) || /['"]FLUSH(?:ALL|DB)['"]/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "RDS004-DANGEROUS-FLUSH-CMD", severity: "critical", message: "FLUSHALL/FLUSHDB command wipes the entire Redis database.", fix: "Disable FLUSHALL/FLUSHDB via rename-command or restrict strictly to test fixtures." });
     }
-    if (/\bredis:\/\/(?!localhost|127\.0\.0\.1)/i.test(raw)) {
+        if (/\bredis\.eval\s*\(\s*`[^`]*\$\{[^}]+\}/i.test(raw)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "RDS007-LUA-EVAL-INJECTION", severity: "critical", message: "Template literal interpolated into redis.eval() Lua script (Lua injection risk).", fix: "Pass dynamic values via KEYS/ARGV parameters instead of interpolating into the Lua source." });
+    }
+    if (/\bredis\.set\s*\(\s*['"`][^'"`]*(?:cache|session|otp|token)[^'"`]*['"`]\s*,[^)]*\)/i.test(raw) && !/\b(?:EX|PX|EXAT|PXAT|ttl)\b/i.test(raw)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "RDS008-MISSING-KEY-TTL", severity: "medium", message: "Cache/session/OTP Redis key set without an explicit TTL (memory leak & stale-session risk).", fix: "Pass EX/PX expiration option when storing temporary keys in Redis." });
+    }
+if (/\bredis:\/\/(?!localhost|127\.0\.0\.1)/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "RDS005-PLAINTEXT-REDIS-URL", severity: "medium", message: "Remote Redis connection uses unencrypted redis:// instead of TLS rediss://.", fix: "Upgrade remote Redis connection URLs to rediss://." });
     }
   });
