@@ -1,0 +1,19 @@
+{
+  "name": "@farryq/redisguard",
+  "version": "0.1.0",
+  "description": "Zero-dependency local Redis config (redis.conf) & client security auditor — catches protected-mode no, bind 0.0.0.0, missing requirepass, blocking KEYS *, FLUSHALL & unencrypted redis:// URLs in CI.",
+  "type": "module",
+  "license": "MIT",
+  "author": "farryq",
+  "repository": { "type": "git", "url": "git+https://github.com/farryq/redisguard.git" },
+  "homepage": "https://github.com/farryq/redisguard#readme",
+  "bugs": { "url": "https://github.com/farryq/redisguard/issues" },
+  "keywords": ["redis", "cache", "security", "devops", "devsecops", "sarif", "linter", "cli"],
+  "bin": { "redisguard": "dist/cli.js" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.0.0" },
+  "scripts": { "build": "tsup", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^22.10.2", "tsup": "^8.3.5", "typescript": "^5.7.2", "vitest": "^3.0.4" }
+}
