@@ -1,6 +1,6 @@
 {
   "name": "@farryq/redisguard",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zero-dependency local Redis config (redis.conf) & client security auditor — catches protected-mode no, bind 0.0.0.0, missing requirepass, blocking KEYS *, FLUSHALL & unencrypted redis:// URLs in CI.",
   "type": "module",
   "license": "MIT",

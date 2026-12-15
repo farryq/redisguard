@@ -77,6 +77,26 @@ export function auditPath(targetPath: string): AuditReport {
   return buildReport(findings, files.length);
 }
 
+export function generateHardenedRedisConf(options: { bind?: string; maxmemory?: string } = {}): string {
+  const bind = options.bind ?? "127.0.0.1 ::1";
+  const maxmemory = options.maxmemory ?? "512mb";
+  return `# Hardened Redis production configuration
+bind ${bind}
+protected-mode yes
+port 6379
+requirepass CHANGE_ME_STRONG_32_BYTE_SECRET
+
+maxmemory ${maxmemory}
+maxmemory-policy allkeys-lru
+
+# Disable destructive administrative commands
+rename-command FLUSHALL ""
+rename-command FLUSHDB ""
+rename-command DEBUG ""
+rename-command CONFIG ""
+`;
+}
+
 export function buildDemoReport(): AuditReport {
   const conf = `bind 0.0.0.0\nprotected-mode no\n`;
   const app = `const client = createClient({ url: "redis://cache.prod.internal:6379" });\nawait redis.keys("*");\nawait redis.flushall();\n`;
